@@ -1,0 +1,384 @@
+/* Vibrant Consultants & Engineers - shared header/footer + nav behavior */
+(function () {
+  const NAV = `
+  <div class="topbar">
+    <div class="container">
+      <div class="topbar-left">
+        <span><svg class="ico" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.17 12.8 19.8 19.8 0 0 1 1.11 4.14 2 2 0 0 1 3.09 2h3a2 2 0 0 1 2 1.72 12.8 12.8 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.8 12.8 0 0 0 2.81.7A2 2 0 0 1 22 16.9z"/></svg><a href="tel:+917002120211">+91 70021 20211</a></span>
+        <span class="hide-mobile"><svg class="ico" viewBox="0 0 24 24"><path d="M4 4h16v16H4z" fill="none"/><path d="M22 6l-10 7L2 6"/><path d="M2 6h20v12H2z"/></svg><a href="mailto:vibce22@gmail.com">vibce22@gmail.com</a></span>
+        <span class="hide-mobile"><svg class="ico" viewBox="0 0 24 24"><path d="M21 10c0 7-9 12-9 12S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>Dibrugarh, Assam</span>
+      </div>
+      <div class="topbar-right">
+        <a href="__ROOT__empanelments.html">Empanelments</a>
+        <a href="__ROOT__contact.html">Get in Touch</a>
+      </div>
+    </div>
+  </div>
+  <header class="site-header">
+    <div class="nav-wrap">
+      <a class="brand" href="__ROOT__index.html" aria-label="Vibrant Consultants & Engineers home">
+        <img class="brand-logo" src="__ROOT__assets/vibrant-ce-logo.svg" alt="Vibrant Consultants &amp; Engineers logo">
+        <span class="brand-name">
+          <strong>Vibrant</strong>
+          <small>Consultants &amp; Engineers</small>
+        </span>
+      </a>
+      <button class="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="main-nav">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="main-nav" id="main-nav">
+        <ul>
+          <li><a href="__ROOT__index.html" data-nav="home">Home</a></li>
+          <li><a href="__ROOT__about.html" data-nav="about">About Us</a></li>
+          <li class="has-dropdown" data-nav="services">
+            <button class="nav-trigger" aria-haspopup="true" aria-expanded="false">Services <svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
+            <div class="dropdown mega">
+              <div class="mega-grid">
+                <div class="mega-col">
+                  <h4><a href="__ROOT__services/geotechnical-foundation-engineering.html">Geotechnical &amp; Foundation Engineering</a></h4>
+                  <ul>
+                    <li><a href="__ROOT__services/geotechnical/subsoil-investigation-sbc.html">Subsoil Investigation &amp; SBC Calculation</a></li>
+                    <li><a href="__ROOT__services/geotechnical/static-pile-load-test.html">Vertical Pile Load Test (Static)</a></li>
+                    <li><a href="__ROOT__services/geotechnical/cyclic-pile-plate-load-test.html">Cyclic Pile/Plate Load Test</a></li>
+                    <li><a href="__ROOT__services/geotechnical/lateral-pile-load-test.html">Lateral Pile Load Test</a></li>
+                    <li><a href="__ROOT__services/geotechnical/pile-load-test-uplift.html">Pile Load Test in Uplift</a></li>
+                    <li><a href="__ROOT__services/geotechnical/pile-integrity-test.html">Pile Integrity Test</a></li>
+                    <li><a href="__ROOT__services/geotechnical/vertical-electrical-sounding.html">Vertical Electrical Sounding</a></li>
+                    <li><a href="__ROOT__services/geotechnical/soil-electrical-resistivity.html">Soil Electrical Resistivity Survey</a></li>
+                    <li><a href="__ROOT__services/geotechnical/ground-improvement-studies.html">Ground Improvement Studies</a></li>
+                    <li><a href="__ROOT__services/geotechnical/slope-stability-analysis.html">Slope Stability Analysis</a></li>
+                  </ul>
+                </div>
+                <div class="mega-col">
+                  <h4><a href="__ROOT__services/surveying-mapping.html">Surveying &amp; Mapping Solutions</a></h4>
+                  <ul>
+                    <li><a href="__ROOT__services/surveying/dgps-gnss-total-station.html">DGPS, GNSS &amp; Total Station Survey</a></li>
+                    <li><a href="__ROOT__services/surveying/drone-uav-lidar-survey.html">Drone/UAV &amp; LiDAR Survey</a></li>
+                    <li><a href="__ROOT__services/surveying/dtm-dem-contour-mapping.html">DTM/DEM &amp; Contour Mapping</a></li>
+                    <li><a href="__ROOT__services/surveying/hydrographic-bathymetric-survey.html">Hydrographic/Bathymetric Survey</a></li>
+                    <li><a href="__ROOT__services/surveying/road-pipeline-route-survey.html">Road/Pipeline Route Survey</a></li>
+                    <li><a href="__ROOT__services/surveying/construction-layout-survey.html">Construction Layout Survey</a></li>
+                    <li><a href="__ROOT__services/surveying/setting-out-survey.html">Setting Out Survey</a></li>
+                    <li><a href="__ROOT__services/surveying/earthwork-quantity-survey.html">Earthwork Quantity Survey</a></li>
+                  </ul>
+                </div>
+                <div class="mega-col">
+                  <h4><a href="__ROOT__services/hydrology-flood-gis.html">Hydrology, Flood Management, GIS &amp; Geospatial</a></h4>
+                  <ul>
+                    <li><a href="__ROOT__services/hydrology-gis/watershed-catchment-delineation.html">Watershed &amp; Catchment Delineation</a></li>
+                    <li><a href="__ROOT__services/hydrology-gis/river-morphology-mapping.html">River Morphology &amp; Course Mapping</a></li>
+                    <li><a href="__ROOT__services/hydrology-gis/rainfall-runoff-analysis.html">Rainfall–Runoff Analysis (GIS)</a></li>
+                    <li><a href="__ROOT__services/hydrology-gis/flood-hazard-vulnerability-mapping.html">Flood Hazard &amp; Vulnerability Mapping</a></li>
+                    <li><a href="__ROOT__services/hydrology-gis/flood-inundation-mapping.html">Flood Inundation Mapping</a></li>
+                    <li><a href="__ROOT__services/hydrology-gis/riverbank-erosion-assessment.html">Riverbank Erosion Assessment</a></li>
+                    <li><a href="__ROOT__services/hydrology-gis/gis-mapping-land-use.html">GIS Mapping &amp; Land Use</a></li>
+                    <li><a href="__ROOT__services/hydrology-gis/spatial-data-analysis.html">Spatial Data Analysis &amp; Geo-referencing</a></li>
+                  </ul>
+                </div>
+                <div class="mega-col">
+                  <h4><a href="__ROOT__services/construction-material-testing.html">Construction Material Testing</a></h4>
+                  <ul>
+                    <li><a href="__ROOT__services/material-testing/concrete-testing.html">Concrete Testing</a></li>
+                    <li><a href="__ROOT__services/material-testing/cement-testing.html">Cement Testing</a></li>
+                    <li><a href="__ROOT__services/material-testing/aggregate-testing.html">Aggregate Testing</a></li>
+                    <li><a href="__ROOT__services/material-testing/bitumen-testing.html">Bitumen Testing</a></li>
+                    <li><a href="__ROOT__services/material-testing/soil-testing.html">Soil Testing</a></li>
+                    <li><a href="__ROOT__services/material-testing/mobile-field-laboratory.html">Mobile Field Laboratory</a></li>
+                  </ul>
+                </div>
+                <div class="mega-col">
+                  <h4><a href="__ROOT__services/highway-consultancy-traffic.html">Highway Consultancy &amp; Traffic Surveys</a></h4>
+                  <ul>
+                    <li><a href="__ROOT__services/highway-traffic/traffic-volume-count.html">Traffic Volume Count Surveys</a></li>
+                    <li><a href="__ROOT__services/highway-traffic/turning-movement-count.html">Turning Movement Count Surveys</a></li>
+                    <li><a href="__ROOT__services/highway-traffic/origin-destination-survey.html">Origin–Destination Surveys</a></li>
+                    <li><a href="__ROOT__services/highway-traffic/axle-load-survey.html">Axle Load Surveys</a></li>
+                    <li><a href="__ROOT__services/highway-traffic/pavement-condition-survey.html">Pavement Condition &amp; Distress Mapping</a></li>
+                    <li><a href="__ROOT__services/highway-traffic/road-safety-audit.html">Road Safety Audits &amp; Black Spot Mapping</a></li>
+                    <li><a href="__ROOT__services/highway-traffic/dpr-roads-highways.html">DPR for Roads &amp; Highways</a></li>
+                    <li><a href="__ROOT__services/highway-traffic/bridge-load-test.html">Bridge / Span Load Test</a></li>
+                  </ul>
+                </div>
+                <div class="mega-col">
+                  <h4><a href="__ROOT__services/ndt-rcc-structures.html">Non-Destructive Testing of RCC Structures</a></h4>
+                  <ul>
+                    <li><a href="__ROOT__services/ndt/rebound-hammer-test.html">Rebound Hammer Test</a></li>
+                    <li><a href="__ROOT__services/ndt/ultrasonic-pulse-velocity.html">Ultrasonic Pulse Velocity Test</a></li>
+                    <li><a href="__ROOT__services/ndt/carbonation-depth-test.html">Carbonation Depth Test</a></li>
+                    <li><a href="__ROOT__services/ndt/half-cell-potential-test.html">Half Cell Potential Test</a></li>
+                    <li><a href="__ROOT__services/ndt/cover-meter-analysis.html">Cover Meter Analysis</a></li>
+                    <li><a href="__ROOT__services/ndt/core-cutting-testing.html">Concrete Core Cutting &amp; Testing</a></li>
+                    <li><a href="__ROOT__services/ndt/structural-health-assessment.html">Structural Health Assessment</a></li>
+                  </ul>
+                </div>
+              </div>
+              <div class="dropdown-footer"><a class="link-arrow" href="__ROOT__services/index.html">View all services</a></div>
+            </div>
+          </li>
+          <li><a href="__ROOT__projects/index.html" data-nav="projects">Projects</a></li>
+          <li><a href="__ROOT__empanelments.html" data-nav="empanelments">Empanelments</a></li>
+          <li><a href="__ROOT__gallery.html" data-nav="gallery">Gallery</a></li>
+          <li><a href="__ROOT__contact.html" data-nav="contact">Contact</a></li>
+        </ul>
+        <a class="btn btn-primary nav-cta" href="__ROOT__contact.html">Enquire Now</a>
+      </nav>
+    </div>
+  </header>`;
+
+  const FOOTER = `
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="brand">
+            <img class="brand-logo" src="__ROOT__assets/vibrant-ce-logo.svg" alt="Vibrant Consultants &amp; Engineers logo">
+            <span class="brand-name">
+              <strong>Vibrant</strong>
+              <small>Consultants &amp; Engineers</small>
+            </span>
+          </div>
+          <p>Vibrant Consultants &amp; Engineers (a unit of SJV Engineering Solutions Private Limited) is a soil testing and geotechnical investigation company delivering geotechnical, surveying, material testing, highway and NDT solutions across India.</p>
+          <div class="footer-social">
+            <a href="#" aria-label="LinkedIn">in</a>
+            <a href="#" aria-label="Facebook">f</a>
+            <a href="mailto:vibce22@gmail.com" aria-label="Email">@</a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Services</h4>
+          <ul>
+            <li><a href="__ROOT__services/geotechnical-foundation-engineering.html">Geotechnical &amp; Foundation</a></li>
+            <li><a href="__ROOT__services/surveying-mapping.html">Surveying &amp; Mapping</a></li>
+            <li><a href="__ROOT__services/hydrology-flood-gis.html">Hydrology, Flood &amp; GIS</a></li>
+            <li><a href="__ROOT__services/construction-material-testing.html">Material Testing</a></li>
+            <li><a href="__ROOT__services/highway-consultancy-traffic.html">Highway &amp; Traffic</a></li>
+            <li><a href="__ROOT__services/ndt-rcc-structures.html">NDT of RCC Structures</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Company</h4>
+          <ul>
+            <li><a href="__ROOT__about.html">About Us</a></li>
+            <li><a href="__ROOT__projects/index.html">Projects</a></li>
+            <li><a href="__ROOT__empanelments.html">Empanelments &amp; Certifications</a></li>
+            <li><a href="__ROOT__gallery.html">Gallery</a></li>
+            <li><a href="__ROOT__contact.html">Contact Us</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Contact</h4>
+          <ul class="footer-contact">
+            <li><span class="lbl">Phone</span><span><a href="tel:+917002120211">+91 70021 20211</a><br><a href="tel:+918402992102">+91 84029 92102</a></span></li>
+            <li><span class="lbl">Email</span><span><a href="mailto:vibce22@gmail.com">vibce22@gmail.com</a></span></li>
+            <li><span class="lbl">Base</span><span>Dibrugarh, Assam, India</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 Vibrant Consultants &amp; Engineers. A unit of SJV Engineering Solutions Private Limited. All rights reserved.</p>
+        <p>Quality, precision, trust</p>
+      </div>
+    </div>
+  </footer>`;
+
+  function render(root) {
+    root = root || './';
+    const headerMount = document.getElementById('site-header');
+    const footerMount = document.getElementById('site-footer');
+    if (headerMount) headerMount.innerHTML = NAV.replaceAll('__ROOT__', root);
+    if (footerMount) footerMount.innerHTML = FOOTER.replaceAll('__ROOT__', root);
+  }
+
+  function initNav() {
+    const toggle = document.querySelector('.nav-toggle');
+    const nav = document.getElementById('main-nav');
+    if (toggle && nav) {
+      toggle.addEventListener('click', () => {
+        const open = nav.classList.toggle('open');
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+    }
+    // Mobile dropdown toggles
+    document.querySelectorAll('.has-dropdown > .nav-trigger').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        if (window.matchMedia('(max-width: 980px)').matches) {
+          e.preventDefault();
+          const li = btn.closest('.has-dropdown');
+          const isOpen = li.classList.toggle('open');
+          btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        }
+      });
+    });
+    // Close menu on outside click (mobile)
+    document.addEventListener('click', (e) => {
+      const header = document.querySelector('.site-header');
+      if (!header) return;
+      if (window.matchMedia('(max-width: 980px)').matches && nav && toggle && !header.contains(e.target)) {
+        nav.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+
+  function setActive(navKey) {
+    if (!navKey) return;
+    document.querySelectorAll('[data-nav]').forEach(el => {
+      if (el.dataset.nav === navKey) {
+        if (el.tagName === 'A') el.classList.add('active');
+      }
+    });
+  }
+
+  function prefersReducedMotion() {
+    return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  function initReveal() {
+    if (prefersReducedMotion()) return;
+    document.documentElement.classList.add('has-js');
+
+    const selectors = [
+      '.hero-content > *',
+      '.hero-aside .stat',
+      '.intro-card',
+      '.about-split > *',
+      '.section-header',
+      '.service-card',
+      '.sub-card',
+      '.highlight-card',
+      '.stat-item',
+      '.project-card',
+      '.team-card',
+      '.emp-card',
+      '.process-step',
+      '.gallery-item',
+      '.contact-card',
+      '.form-card',
+      '.sidebar-card',
+      '.cta-band .container > *',
+      '.footer-grid > *',
+      '.content-main > *',
+      '.table-wrap',
+      '.callout',
+      '.clients-row > *'
+    ];
+
+    const items = [];
+    selectors.forEach(sel => {
+      document.querySelectorAll(sel).forEach(el => {
+        if (el.closest('.site-header') || el.closest('.topbar') || el.classList.contains('reveal')) return;
+        items.push(el);
+      });
+    });
+
+    // stagger children in common grids
+    const gridSelectors = ['.service-grid', '.subservice-grid', '.highlight-grid', '.stats-grid', '.project-grid', '.team-grid', '.emp-grid', '.process-grid', '.gallery-grid', '.intro-grid', '.footer-grid', '.clients-row', '.hero-aside'];
+    items.forEach(el => {
+      el.classList.add('reveal');
+      const parent = el.parentElement;
+      if (parent && gridSelectors.some(g => parent.matches(g))) {
+        const idx = Array.from(parent.children).indexOf(el);
+        el.style.setProperty('--reveal-delay', Math.min(idx * 80, 400) + 'ms');
+      }
+    });
+
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          // trigger counters inside revealed element
+          entry.target.querySelectorAll && entry.target.querySelectorAll('[data-count]').forEach(runCounter);
+          if (entry.target.matches && entry.target.matches('[data-count]')) runCounter(entry.target);
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+
+    items.forEach(el => io.observe(el));
+
+    // reveal anything already in view on load (hero etc.) without waiting for async IO callback
+    requestAnimationFrame(() => {
+      items.forEach(el => {
+        const r = el.getBoundingClientRect();
+        if (r.top < window.innerHeight && r.bottom > 0) {
+          el.classList.add('is-visible');
+          el.querySelectorAll && el.querySelectorAll('[data-count]').forEach(runCounter);
+          if (el.matches && el.matches('[data-count]')) runCounter(el);
+          io.unobserve(el);
+        }
+      });
+    });
+
+    // also observe counters that may not be inside reveal targets
+    document.querySelectorAll('[data-count]').forEach(el => {
+      if (!el.closest('.reveal')) io.observe(el);
+    });
+  }
+
+  function prepareCounters() {
+    if (prefersReducedMotion()) return;
+    const candidates = document.querySelectorAll('.stat-num, .stat-item .num, .hero-aside .stat-num');
+    candidates.forEach(el => {
+      if (el.dataset.countReady) return;
+      // find first text node with a number
+      const nodes = Array.from(el.childNodes);
+      let numNode = null;
+      let m = null;
+      for (const n of nodes) {
+        if (n.nodeType === 3) {
+          const t = n.textContent.trim();
+          const match = t.match(/^(\d+)(\+)?$/);
+          if (match) { numNode = n; m = match; break; }
+        }
+      }
+      // fallback: whole text
+      if (!m) {
+        const t = el.textContent.trim();
+        const match = t.match(/^(\d+)(\+)?$/);
+        if (match) { m = match; numNode = null; }
+      }
+      if (!m) return; // skip NABL etc.
+      const target = parseInt(m[1], 10);
+      const suffix = m[2] || '';
+      el.dataset.count = String(target);
+      el.dataset.countSuffix = suffix;
+      el.dataset.countReady = '1';
+      if (numNode) {
+        el._countNode = numNode;
+        numNode.textContent = '0' + suffix;
+      } else {
+        // simple case
+        el.dataset.countSimple = '1';
+        el.textContent = '0' + suffix;
+      }
+    });
+  }
+
+  function runCounter(el) {
+    if (!el || el.dataset.counted === '1' || !el.dataset.count) return;
+    el.dataset.counted = '1';
+    const target = parseInt(el.dataset.count, 10);
+    const suffix = el.dataset.countSuffix || '';
+    const duration = target > 1000 ? 1800 : 1200;
+    const start = performance.now();
+    function setVal(val) {
+      const out = val + suffix;
+      if (el._countNode) {
+        el._countNode.textContent = out;
+      } else {
+        el.textContent = out;
+      }
+    }
+    function tick(now) {
+      const p = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - p, 3);
+      const val = Math.round(target * eased);
+      setVal(val);
+      if (p < 1) requestAnimationFrame(tick);
+      else setVal(target);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  window.VibrantSite = { render, initNav, setActive, initReveal, prepareCounters, init: function(root, navKey){ render(root); initNav(); setActive(navKey); prepareCounters(); initReveal(); } };
+})();

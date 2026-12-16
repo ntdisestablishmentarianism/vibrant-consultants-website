@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Contact Vibrant Consultants & Engineers for soil testing, geotechnical investigation, surveying and laboratory services. Based in Dibrugarh, Assam.">
+  <title>Contact Us | Vibrant Consultants &amp; Engineers</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <section class="page-hero">
+    <div class="hero-bg"><img src="https://images.unsplash.com/photo-1521791136064-7986c2920216?auto=format&fit=crop&w=1600&q=80" alt="Professional consultation and planning"><div class="hero-overlay"></div></div>
+    <div class="container">
+      <p class="breadcrumb"><a href="index.html">Home</a> <span class="sep">/</span> <span>Contact</span></p>
+      <p class="hero-kicker">Contact Us</p>
+      <h1>Let’s discuss your project.</h1>
+      <p class="hero-lead">Share your site location, scope and timeline. We’ll help you plan the right soil testing, geotechnical investigation, survey or laboratory service.</p>
+    </div>
+  </section>
+
+  <section class="content-wrap">
+    <div class="container">
+      <div class="content-grid">
+        <main class="content-main">
+          <span class="small-label">Enquiry Form</span>
+          <h2>Send us your requirements.</h2>
+          <p>This is a static enquiry form. Submitting it will open your email app with the details pre-filled.</p>
+
+          <div class="form-card">
+            <form id="contactForm" action="mailto:vibce22@gmail.com" method="post" enctype="text/plain">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="name">Full Name</label>
+                  <input type="text" id="name" name="Name" placeholder="Your name" required>
+                </div>
+                <div class="form-group">
+                  <label for="phone">Phone Number</label>
+                  <input type="tel" id="phone" name="Phone" placeholder="Your phone number" required>
+                </div>
+                <div class="form-group">
+                  <label for="email">Email Address</label>
+                  <input type="email" id="email" name="Email" placeholder="you@example.com">
+                </div>
+                <div class="form-group">
+                  <label for="service">Service Required</label>
+                  <select id="service" name="Service">
+                    <option value="">Select a service</option>
+                    <option>Geotechnical / Foundation Engineering</option>
+                    <option>Surveying & Mapping</option>
+                    <option>Hydrology / GIS & Geospatial</option>
+                    <option>Construction Material Testing</option>
+                    <option>Highway Consultancy / Traffic Survey</option>
+                    <option>Non-Destructive Testing (NDT)</option>
+                    <option>Other / General Enquiry</option>
+                  </select>
+                </div>
+                <div class="form-group full">
+                  <label for="location">Project Location</label>
+                  <input type="text" id="location" name="Project Location" placeholder="Site location (city/district/state)">
+                </div>
+                <div class="form-group full">
+                  <label for="message">Project Details</label>
+                  <textarea id="message" name="Message" placeholder="Tell us about the project scope, site conditions, timeline, or any specific tests/surveys you need." required></textarea>
+                </div>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-arrow">Send Enquiry</button>
+                <p class="form-note">Or call us directly at <a href="tel:+917002120211" style="color:var(--navy);font-weight:700;">+91 70021 20211</a>.</p>
+              </div>
+            </form>
+          </div>
+        </main>
+
+        <aside class="content-aside">
+          <div class="sidebar-card">
+            <h4>Contact Details</h4>
+            <ul class="sidebar-list">
+              <li><strong style="color:var(--ink);display:block;margin-bottom:4px;">Phone</strong><span style="color:var(--muted);"><a href="tel:+917002120211" style="color:var(--navy);text-decoration:none;">+91 70021 20211</a><br><a href="tel:+918402992102" style="color:var(--navy);text-decoration:none;">+91 84029 92102</a></span></li>
+              <li><strong style="color:var(--ink);display:block;margin-bottom:4px;">Email</strong><span style="color:var(--muted);"><a href="mailto:vibce22@gmail.com" style="color:var(--navy);text-decoration:none;">vibce22@gmail.com</a></span></li>
+              <li><strong style="color:var(--ink);display:block;margin-bottom:4px;">Base</strong><span style="color:var(--muted);">Dibrugarh, Assam, India</span></li>
+            </ul>
+          </div>
+
+          <div class="sidebar-card" style="margin-top:24px;">
+            <h4>What to include</h4>
+            <ul class="sidebar-list">
+              <li>Project type and location</li>
+              <li>Required tests or survey scope</li>
+              <li>Approximate site area / chainage</li>
+              <li>Timeline or tender deadline</li>
+              <li>Any drawings or site references</li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+
+  <div id="site-footer"></div>
+  <script src="js/main.js"></script>
+  <script>VibrantSite.init('./', 'contact');</script>
+</body>
+</html>
