@@ -137,7 +137,7 @@
               <small>Consultants &amp; Engineers</small>
             </span>
           </div>
-          <p>Vibrant Consultants &amp; Engineers (a unit of SJV Engineering Solutions Private Limited) is a soil testing and geotechnical investigation company delivering geotechnical, surveying, material testing, highway and NDT solutions across India.</p>
+          <p>Vibrant Consultants &amp; Engineers (a unit of SJV Engineering Solutions Private Limited) is a multidisciplinary civil engineering consultancy delivering geotechnical, surveying, hydrology and GIS, material testing, highway and NDT solutions across India.</p>
           <div class="footer-social">
             <a href="#" aria-label="LinkedIn">in</a>
             <a href="#" aria-label="Facebook">f</a>
@@ -218,6 +218,112 @@
         toggle.setAttribute('aria-expanded', 'false');
       }
     });
+
+    // Keyboard support: Escape closes mobile menu and dropdowns
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      document.querySelectorAll('.has-dropdown.open').forEach(li => {
+        li.classList.remove('open');
+        const btn = li.querySelector('.nav-trigger');
+        if (btn) btn.setAttribute('aria-expanded', 'false');
+      });
+      if (nav && toggle && nav.classList.contains('open')) {
+        nav.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.focus();
+      }
+    });
+  }
+
+  function initHeroVideo() {
+    const video = document.querySelector('.hero-video');
+    if (!video) return;
+
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    const saveData = !!(conn && conn.saveData);
+    const effectiveType = conn && conn.effectiveType ? String(conn.effectiveType) : '';
+    const slowConnection = /(^|-)2g$/.test(effectiveType) || effectiveType === 'slow-2g';
+
+    // On very slow connections or save-data/reduced-motion, keep the poster image only.
+    if (reduceMotion || saveData || slowConnection) {
+      video.remove();
+      return;
+    }
+
+    const source = video.querySelector('source[data-src]');
+    if (!source) return;
+    source.src = source.getAttribute('data-src');
+    source.removeAttribute('data-src');
+    video.load();
+
+    const show = () => video.classList.add('is-ready');
+    video.addEventListener('loadeddata', show, { once: true });
+    video.addEventListener('canplay', () => { video.play().catch(() => {}); }, { once: true });
+    video.addEventListener('error', () => { video.remove(); }, { once: true });
+  }
+
+  function initSmartHeader() {
+    const header = document.querySelector('.site-header');
+    const mount = document.getElementById('site-header');
+    if (!header || !mount) return;
+
+    let spacer = document.getElementById('header-spacer');
+    if (!spacer) {
+      spacer = document.createElement('div');
+      spacer.id = 'header-spacer';
+      spacer.className = 'header-spacer';
+      if (mount.parentNode) mount.parentNode.insertBefore(spacer, mount);
+    }
+
+    function sizeSpacer() {
+      spacer.style.height = mount.offsetHeight + 'px';
+    }
+    sizeSpacer();
+    window.addEventListener('resize', sizeSpacer);
+    window.addEventListener('load', sizeSpacer);
+
+    let lastY = window.scrollY || window.pageYOffset;
+    let ticking = false;
+
+    function update() {
+      const y = window.scrollY || window.pageYOffset;
+      const nav = document.getElementById('main-nav');
+      const menuOpen = !!(nav && nav.classList.contains('open'));
+      const dropdownOpen = !!document.querySelector('.has-dropdown:hover, .has-dropdown.open');
+      const forceShow = menuOpen || dropdownOpen || y < 90;
+
+      if (forceShow) {
+        mount.classList.remove('is-hidden');
+      } else if (y > lastY + 6) {
+        mount.classList.add('is-hidden');
+      } else if (y < lastY - 6) {
+        mount.classList.remove('is-hidden');
+      }
+
+      mount.classList.toggle('is-stuck', y > 10 && !mount.classList.contains('is-hidden'));
+      lastY = y;
+      ticking = false;
+    }
+
+    window.addEventListener('scroll', () => {
+      if (!ticking) {
+        requestAnimationFrame(update);
+        ticking = true;
+      }
+    }, { passive: true });
+
+    // keep header visible while interacting with dropdowns / mobile menu
+    mount.addEventListener('mouseenter', () => mount.classList.remove('is-hidden'));
+    mount.addEventListener('mouseleave', () => {
+      const y = window.scrollY || window.pageYOffset;
+      const nav = document.getElementById('main-nav');
+      const menuOpen = !!(nav && nav.classList.contains('open'));
+      const dropdownOpen = !!document.querySelector('.has-dropdown:hover, .has-dropdown.open');
+      if (y > 90 && !menuOpen && !dropdownOpen) mount.classList.add('is-hidden');
+    });
+
+    update();
   }
 
   function setActive(navKey) {
@@ -340,6 +446,8 @@
       if (!m) return; // skip NABL etc.
       const target = parseInt(m[1], 10);
       const suffix = m[2] || '';
+      // Skip year-like values (e.g. 2022, 2024) — counting from 0 feels arbitrary.
+      if (!suffix && target >= 1900 && target <= 2099) return;
       el.dataset.count = String(target);
       el.dataset.countSuffix = suffix;
       el.dataset.countReady = '1';
@@ -380,5 +488,5 @@
     requestAnimationFrame(tick);
   }
 
-  window.VibrantSite = { render, initNav, setActive, initReveal, prepareCounters, init: function(root, navKey){ render(root); initNav(); setActive(navKey); prepareCounters(); initReveal(); } };
+  window.VibrantSite = { render, initNav, setActive, initSmartHeader, initReveal, prepareCounters, initHeroVideo, init: function(root, navKey){ render(root); initNav(); setActive(navKey); prepareCounters(); initReveal(); initSmartHeader(); initHeroVideo(); } };
 })();
