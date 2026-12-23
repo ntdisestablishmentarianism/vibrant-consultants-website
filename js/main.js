@@ -189,6 +189,106 @@
     if (footerMount) footerMount.innerHTML = FOOTER.replaceAll('__ROOT__', root);
   }
 
+  function initTestimonials() {
+    const viewport = document.querySelector('[data-t-viewport]');
+    const track = document.querySelector('[data-t-track]');
+    if (!viewport || !track) return;
+
+    const originals = Array.from(track.children);
+    if (!originals.length) return;
+
+    // Clone for seamless endless loop.
+    originals.forEach((node) => {
+      const clone = node.cloneNode(true);
+      clone.setAttribute('aria-hidden', 'true');
+      track.appendChild(clone);
+    });
+
+    let halfWidth = 0;
+    let paused = false;
+    let interacting = false;
+    let raf = 0;
+    let last = 0;
+    let resumeTimer = 0;
+
+    function gap() {
+      const g = parseFloat(getComputedStyle(track).gap || '24');
+      return Number.isFinite(g) ? g : 24;
+    }
+    function measure() {
+      const g = gap();
+      const items = Array.from(track.children).slice(0, originals.length);
+      halfWidth = items.reduce((sum, el) => sum + el.getBoundingClientRect().width, 0) + g * items.length;
+    }
+    function normalize() {
+      if (!halfWidth) return;
+      if (viewport.scrollLeft >= halfWidth) viewport.scrollLeft -= halfWidth;
+      if (viewport.scrollLeft < 0) viewport.scrollLeft += halfWidth;
+    }
+    function pause() { paused = true; window.clearTimeout(resumeTimer); }
+    function scheduleResume(delay) {
+      window.clearTimeout(resumeTimer);
+      resumeTimer = window.setTimeout(() => { paused = false; interacting = false; }, delay || 1600);
+    }
+
+    function tick(ts) {
+      if (!last) last = ts;
+      const dt = Math.min(ts - last, 40);
+      last = ts;
+      if (!halfWidth) measure();
+      if (!paused && !interacting && halfWidth) {
+        viewport.scrollLeft += dt * 0.06;
+        normalize();
+      }
+      raf = requestAnimationFrame(tick);
+    }
+
+    measure();
+    window.addEventListener('load', () => { measure(); }, { once: true });
+    requestAnimationFrame(() => { measure(); });
+    raf = requestAnimationFrame(tick);
+
+    // Hover pauses.
+    viewport.addEventListener('mouseenter', pause);
+    viewport.addEventListener('mouseleave', () => { if (!interacting) { paused = false; } });
+
+    // Manual drag (desktop).
+    let down = false, startX = 0, startLeft = 0;
+    viewport.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (e.pointerType === 'touch') return; // native touch scroll
+      down = true; interacting = true; pause();
+      startX = e.clientX; startLeft = viewport.scrollLeft;
+      viewport.classList.add('is-dragging');
+      viewport.setPointerCapture && viewport.setPointerCapture(e.pointerId);
+    });
+    viewport.addEventListener('pointermove', (e) => {
+      if (!down) return;
+      viewport.scrollLeft = startLeft - (e.clientX - startX);
+    });
+    function endDrag() {
+      if (!down) return;
+      down = false;
+      viewport.classList.remove('is-dragging');
+      scheduleResume(1800);
+    }
+    viewport.addEventListener('pointerup', endDrag);
+    viewport.addEventListener('pointercancel', endDrag);
+    viewport.addEventListener('lostpointercapture', endDrag);
+
+    // Touch / wheel / native scroll.
+    viewport.addEventListener('touchstart', () => { interacting = true; pause(); }, { passive: true });
+    viewport.addEventListener('touchend', () => { scheduleResume(2000); }, { passive: true });
+    viewport.addEventListener('wheel', () => { interacting = true; pause(); scheduleResume(1500); }, { passive: true });
+    viewport.addEventListener('scroll', normalize, { passive: true });
+
+    window.addEventListener('resize', () => {
+      const r = halfWidth ? viewport.scrollLeft / halfWidth : 0;
+      measure();
+      if (halfWidth) viewport.scrollLeft = r * halfWidth;
+    });
+  }
+
   function initNav() {
     const toggle = document.querySelector('.nav-toggle');
     const nav = document.getElementById('main-nav');
@@ -349,6 +449,7 @@
       '.intro-card',
       '.about-split > *',
       '.section-header',
+      '.t-viewport',
       '.service-card',
       '.sub-card',
       '.highlight-card',
@@ -488,5 +589,5 @@
     requestAnimationFrame(tick);
   }
 
-  window.VibrantSite = { render, initNav, setActive, initSmartHeader, initReveal, prepareCounters, initHeroVideo, init: function(root, navKey){ render(root); initNav(); setActive(navKey); prepareCounters(); initReveal(); initSmartHeader(); initHeroVideo(); } };
+  window.VibrantSite = { render, initNav, setActive, initSmartHeader, initReveal, prepareCounters, initHeroVideo, initTestimonials, init: function(root, navKey){ render(root); initNav(); setActive(navKey); prepareCounters(); initReveal(); initSmartHeader(); initHeroVideo(); initTestimonials(); } };
 })();
