@@ -13,7 +13,7 @@
 <body>
   <div id="site-header"></div>
 
-  <section class="page-hero">
+  <section class="page-hero" id="main-content" tabindex="-1">
     <div class="hero-bg"><img src="https://images.unsplash.com/photo-1521791136064-7986c2920216?auto=format&fit=crop&w=1600&q=80" alt="Professional consultation and planning"><div class="hero-overlay"></div></div>
     <div class="container">
       <p class="breadcrumb"><a href="index.html">Home</a> <span class="sep">/</span> <span>Contact</span></p>
@@ -23,62 +23,69 @@
     </div>
   </section>
 
-  <section class="content-wrap">
+  <section class="section">
     <div class="container">
       <div class="content-grid">
         <main class="content-main">
           <span class="small-label">Enquiry Form</span>
           <h2>Send us your requirements.</h2>
-          <p>This is a static enquiry form. Submitting it will open your email app with the details pre-filled.</p>
+          <p class="lead">Tell us about your project and we’ll recommend the right scope of investigation, survey, testing or consultancy. Submitting this form opens your email app with the details pre-filled.</p>
 
           <div class="form-card">
-            <form id="contactForm" action="mailto:vibce22@gmail.com" method="post" enctype="text/plain">
+            <form id="contactForm" action="mailto:vibce22@gmail.com" method="post" enctype="text/plain" accept-charset="UTF-8">
               <div class="form-grid">
                 <div class="form-group">
-                  <label for="name">Full Name</label>
-                  <input type="text" id="name" name="Name" placeholder="Your name" required>
+                  <label for="name">Full Name <span aria-hidden="true">*</span></label>
+                  <input type="text" id="name" name="Name" placeholder="Your name" required autocomplete="name" maxlength="120" spellcheck="false" dir="auto" aria-describedby="name-error" aria-required="true">
+                  <p class="field-error" id="name-error" data-error-for="name" aria-live="polite"></p>
                 </div>
                 <div class="form-group">
-                  <label for="phone">Phone Number</label>
-                  <input type="tel" id="phone" name="Phone" placeholder="Your phone number" required>
+                  <label for="phone">Phone Number <span aria-hidden="true">*</span></label>
+                  <input type="tel" id="phone" name="Phone" placeholder="Your phone number" required autocomplete="tel" inputmode="tel" maxlength="30" pattern="\+?[0-9 \(\)\-\.]{7,29}" title="Enter a phone number with at least 8 digits; spaces, +, -, and parentheses are allowed." aria-describedby="phone-error" aria-required="true">
+                  <p class="field-error" id="phone-error" data-error-for="phone" aria-live="polite"></p>
                 </div>
                 <div class="form-group">
                   <label for="email">Email Address</label>
-                  <input type="email" id="email" name="Email" placeholder="you@example.com">
+                  <input type="email" id="email" name="Email" placeholder="you@example.com" autocomplete="email" inputmode="email" maxlength="254" spellcheck="false" aria-describedby="email-error">
+                  <p class="field-error" id="email-error" data-error-for="email" aria-live="polite"></p>
                 </div>
                 <div class="form-group">
                   <label for="service">Service Required</label>
-                  <select id="service" name="Service">
+                  <select id="service" name="Service" autocomplete="off" aria-describedby="service-error">
                     <option value="">Select a service</option>
                     <option>Geotechnical / Foundation Engineering</option>
-                    <option>Surveying & Mapping</option>
-                    <option>Hydrology / GIS & Geospatial</option>
+                    <option>Surveying &amp; Mapping</option>
+                    <option>Hydrology / GIS &amp; Geospatial</option>
                     <option>Construction Material Testing</option>
                     <option>Highway Consultancy / Traffic Survey</option>
                     <option>Non-Destructive Testing (NDT)</option>
                     <option>Other / General Enquiry</option>
                   </select>
+                  <p class="field-error" id="service-error" data-error-for="service" aria-live="polite"></p>
                 </div>
                 <div class="form-group full">
                   <label for="location">Project Location</label>
-                  <input type="text" id="location" name="Project Location" placeholder="Site location (city/district/state)">
+                  <input type="text" id="location" name="Project Location" placeholder="Site location (city/district/state)" autocomplete="off" maxlength="200" dir="auto" aria-describedby="location-error">
+                  <p class="field-error" id="location-error" data-error-for="location" aria-live="polite"></p>
                 </div>
                 <div class="form-group full">
-                  <label for="message">Project Details</label>
-                  <textarea id="message" name="Message" placeholder="Tell us about the project scope, site conditions, timeline, or any specific tests/surveys you need." required></textarea>
+                  <label for="message">Project Details <span aria-hidden="true">*</span></label>
+                  <textarea id="message" name="Message" placeholder="Tell us about the project scope, site conditions, timeline, or any specific tests/surveys you need." required maxlength="2000" dir="auto" aria-describedby="message-error" aria-required="true"></textarea>
+                  <p class="field-error" id="message-error" data-error-for="message" aria-live="polite"></p>
                 </div>
               </div>
               <div class="form-actions">
                 <button type="submit" class="btn btn-primary btn-arrow">Send Enquiry</button>
                 <p class="form-note">Or call us directly at <a href="tel:+917002120211" style="color:var(--navy);font-weight:700;">+91 70021 20211</a>.</p>
               </div>
+              <p class="form-status" data-form-status role="status" aria-live="polite" aria-atomic="true" hidden></p>
             </form>
           </div>
         </main>
 
         <aside class="content-aside">
           <div class="sidebar-card">
-            <h4>Contact Details</h4>
+            <h3 class="sidebar-heading">Contact Details</h3>
             <ul class="sidebar-list">
               <li><strong style="color:var(--ink);display:block;margin-bottom:4px;">Phone</strong><span style="color:var(--muted);"><a href="tel:+917002120211" style="color:var(--navy);text-decoration:none;">+91 70021 20211</a><br><a href="tel:+918402992102" style="color:var(--navy);text-decoration:none;">+91 84029 92102</a></span></li>
               <li><strong style="color:var(--ink);display:block;margin-bottom:4px;">Email</strong><span style="color:var(--muted);"><a href="mailto:vibce22@gmail.com" style="color:var(--navy);text-decoration:none;">vibce22@gmail.com</a></span></li>
@@ -87,7 +94,7 @@
           </div>
 
           <div class="sidebar-card" style="margin-top:24px;">
-            <h4>What to include</h4>
+            <h3 class="sidebar-heading">What to include</h3>
             <ul class="sidebar-list">
               <li>Project type and location</li>
               <li>Required tests or survey scope</li>

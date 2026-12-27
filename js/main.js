@@ -1,6 +1,7 @@
 /* Vibrant Consultants & Engineers - shared header/footer + nav behavior */
 (function () {
   const NAV = `
+  <a class="skip-link" href="#main-content">Skip to main content</a>
   <div class="topbar">
     <div class="container">
       <div class="topbar-left">
@@ -183,6 +184,18 @@
 
   function render(root) {
     root = root || './';
+    if (!document.querySelector('link[rel="icon"]')) {
+      const icon = document.createElement('link');
+      icon.rel = 'icon';
+      icon.type = 'image/svg+xml';
+      icon.href = root + 'assets/vibrant-ce-logo.svg';
+      document.head.appendChild(icon);
+      // Suppress the automatic /favicon.ico request in browsers without SVG favicon support.
+      const fallback = document.createElement('link');
+      fallback.rel = 'icon';
+      fallback.href = 'data:,';
+      document.head.appendChild(fallback);
+    }
     const headerMount = document.getElementById('site-header');
     const footerMount = document.getElementById('site-footer');
     if (headerMount) headerMount.innerHTML = NAV.replaceAll('__ROOT__', root);
@@ -201,6 +214,9 @@
     originals.forEach((node) => {
       const clone = node.cloneNode(true);
       clone.setAttribute('aria-hidden', 'true');
+      clone.querySelectorAll('a, button, input, select, textarea, [tabindex]').forEach((el) => {
+        el.setAttribute('tabindex', '-1');
+      });
       track.appendChild(clone);
     });
 
@@ -210,6 +226,7 @@
     let raf = 0;
     let last = 0;
     let resumeTimer = 0;
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     function gap() {
       const g = parseFloat(getComputedStyle(track).gap || '24');
@@ -227,6 +244,7 @@
     }
     function pause() { paused = true; window.clearTimeout(resumeTimer); }
     function scheduleResume(delay) {
+      if (reduceMotion) { paused = true; interacting = false; return; }
       window.clearTimeout(resumeTimer);
       resumeTimer = window.setTimeout(() => { paused = false; interacting = false; }, delay || 1600);
     }
@@ -236,7 +254,7 @@
       const dt = Math.min(ts - last, 40);
       last = ts;
       if (!halfWidth) measure();
-      if (!paused && !interacting && halfWidth) {
+      if (!paused && !interacting && halfWidth && !document.hidden) {
         viewport.scrollLeft += dt * 0.06;
         normalize();
       }
@@ -246,11 +264,17 @@
     measure();
     window.addEventListener('load', () => { measure(); }, { once: true });
     requestAnimationFrame(() => { measure(); });
-    raf = requestAnimationFrame(tick);
+    if (reduceMotion) {
+      paused = true;
+    } else {
+      raf = requestAnimationFrame(tick);
+    }
 
     // Hover pauses.
     viewport.addEventListener('mouseenter', pause);
-    viewport.addEventListener('mouseleave', () => { if (!interacting) { paused = false; } });
+    viewport.addEventListener('mouseleave', () => { if (!interacting && !reduceMotion) { paused = false; } });
+    viewport.addEventListener('focusin', pause);
+    viewport.addEventListener('focusout', () => { if (!interacting && !reduceMotion) scheduleResume(800); });
 
     // Manual drag (desktop).
     let down = false, startX = 0, startLeft = 0;
@@ -275,12 +299,17 @@
     viewport.addEventListener('pointerup', endDrag);
     viewport.addEventListener('pointercancel', endDrag);
     viewport.addEventListener('lostpointercapture', endDrag);
+    window.addEventListener('blur', endDrag);
 
     // Touch / wheel / native scroll.
     viewport.addEventListener('touchstart', () => { interacting = true; pause(); }, { passive: true });
     viewport.addEventListener('touchend', () => { scheduleResume(2000); }, { passive: true });
     viewport.addEventListener('wheel', () => { interacting = true; pause(); scheduleResume(1500); }, { passive: true });
     viewport.addEventListener('scroll', normalize, { passive: true });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { pause(); return; }
+      if (!reduceMotion && !interacting) scheduleResume(300);
+    });
 
     window.addEventListener('resize', () => {
       const r = halfWidth ? viewport.scrollLeft / halfWidth : 0;
@@ -289,33 +318,58 @@
     });
   }
 
+  function ensureMainContentTarget() {
+    let target = document.getElementById('main-content');
+    if (!target) {
+      target = document.querySelector('main, .page-hero, .hero, section');
+      if (target && !target.id) target.id = 'main-content';
+    }
+    if (target && !target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+  }
+
   function initNav() {
+    ensureMainContentTarget();
     const toggle = document.querySelector('.nav-toggle');
     const nav = document.getElementById('main-nav');
     if (toggle && nav) {
       toggle.addEventListener('click', () => {
         const open = nav.classList.toggle('open');
         toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
       });
     }
-    // Mobile dropdown toggles
+    // Dropdown toggles (click works for mobile and keyboard/desktop users)
     document.querySelectorAll('.has-dropdown > .nav-trigger').forEach(btn => {
       btn.addEventListener('click', (e) => {
-        if (window.matchMedia('(max-width: 980px)').matches) {
-          e.preventDefault();
-          const li = btn.closest('.has-dropdown');
-          const isOpen = li.classList.toggle('open');
-          btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-        }
+        e.preventDefault();
+        const li = btn.closest('.has-dropdown');
+        const wasOpen = li.classList.contains('open');
+        document.querySelectorAll('.has-dropdown.open').forEach(other => {
+          if (other !== li) {
+            other.classList.remove('open');
+            const otherBtn = other.querySelector('.nav-trigger');
+            if (otherBtn) otherBtn.setAttribute('aria-expanded', 'false');
+          }
+        });
+        li.classList.toggle('open', !wasOpen);
+        btn.setAttribute('aria-expanded', (!wasOpen) ? 'true' : 'false');
       });
     });
-    // Close menu on outside click (mobile)
+    // Close menu/dropdowns on outside click
     document.addEventListener('click', (e) => {
       const header = document.querySelector('.site-header');
       if (!header) return;
-      if (window.matchMedia('(max-width: 980px)').matches && nav && toggle && !header.contains(e.target)) {
-        nav.classList.remove('open');
-        toggle.setAttribute('aria-expanded', 'false');
+      if (!header.contains(e.target)) {
+        document.querySelectorAll('.has-dropdown.open').forEach(li => {
+          li.classList.remove('open');
+          const b = li.querySelector('.nav-trigger');
+          if (b) b.setAttribute('aria-expanded', 'false');
+        });
+        if (window.matchMedia('(max-width: 980px)').matches && nav && toggle) {
+          nav.classList.remove('open');
+          toggle.setAttribute('aria-expanded', 'false');
+          toggle.setAttribute('aria-label', 'Open menu');
+        }
       }
     });
 
@@ -330,6 +384,7 @@
       if (nav && toggle && nav.classList.contains('open')) {
         nav.classList.remove('open');
         toggle.setAttribute('aria-expanded', 'false');
+        toggle.setAttribute('aria-label', 'Open menu');
         toggle.focus();
       }
     });
@@ -358,9 +413,11 @@
     video.load();
 
     const show = () => video.classList.add('is-ready');
+    const fail = () => { video.classList.remove('is-ready'); video.remove(); };
     video.addEventListener('loadeddata', show, { once: true });
     video.addEventListener('canplay', () => { video.play().catch(() => {}); }, { once: true });
-    video.addEventListener('error', () => { video.remove(); }, { once: true });
+    video.addEventListener('error', fail, { once: true });
+    source.addEventListener('error', fail, { once: true });
   }
 
   function initSmartHeader() {
@@ -382,6 +439,7 @@
     sizeSpacer();
     window.addEventListener('resize', sizeSpacer);
     window.addEventListener('load', sizeSpacer);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(sizeSpacer).catch(() => {});
 
     let lastY = window.scrollY || window.pageYOffset;
     let ticking = false;
@@ -589,5 +647,138 @@
     requestAnimationFrame(tick);
   }
 
-  window.VibrantSite = { render, initNav, setActive, initSmartHeader, initReveal, prepareCounters, initHeroVideo, initTestimonials, init: function(root, navKey){ render(root); initNav(); setActive(navKey); prepareCounters(); initReveal(); initSmartHeader(); initHeroVideo(); initTestimonials(); } };
+  function initContactForm() {
+    const form = document.getElementById('contactForm');
+    if (!form) return;
+
+    const status = form.querySelector('[data-form-status]');
+    const submit = form.querySelector('button[type="submit"], input[type="submit"]');
+    const mailto = form.getAttribute('action') || 'mailto:vibce22@gmail.com';
+    const emailTo = mailto.replace(/^mailto:/i, '').split('?')[0] || 'vibce22@gmail.com';
+
+    function setStatus(message, state) {
+      if (!status) return;
+      status.hidden = !message;
+      status.textContent = message || '';
+      status.dataset.state = state || '';
+    }
+
+    function fieldErrorEl(field) {
+      const id = field.id;
+      if (!id) return null;
+      const esc = (window.CSS && typeof window.CSS.escape === 'function') ? window.CSS.escape(id) : id.replace(/[^a-zA-Z0-9_-]/g, '\\$&');
+      return form.querySelector('[data-error-for="' + esc + '"]');
+    }
+
+    function messageFor(field) {
+      const v = field.validity;
+      if (!v || v.valid) {
+        if (field.type === 'tel' && field.value.trim() && (field.value.match(/[0-9]/g) || []).length < 8) {
+          return 'Enter a valid phone number (at least 8 digits; +, spaces, hyphens and parentheses allowed).';
+        }
+        return '';
+      }
+      if (v.valueMissing) return 'This field is required.';
+      if (v.typeMismatch && field.type === 'email') return 'Enter a valid email address (for example: name@example.com).';
+      if (v.typeMismatch && field.type === 'tel') return 'Enter a valid phone number.';
+      if (v.tooShort) return 'This value is too short.';
+      if (v.tooLong) return 'This value is too long.';
+      if (v.patternMismatch && field.type === 'tel') return 'Enter a valid phone number (at least 8 digits; +, spaces, hyphens and parentheses allowed).';
+      if (v.patternMismatch) return 'Please match the requested format.';
+      return 'Please check this value.';
+    }
+
+    function showError(field) {
+      const msg = messageFor(field);
+      const err = fieldErrorEl(field);
+      if (err) err.textContent = msg;
+      field.setAttribute('aria-invalid', msg ? 'true' : 'false');
+      return msg;
+    }
+
+    function clearError(field) {
+      const err = fieldErrorEl(field);
+      if (err) err.textContent = '';
+      field.removeAttribute('aria-invalid');
+    }
+
+    form.setAttribute('novalidate', '');
+
+    form.querySelectorAll('input, select, textarea').forEach((field) => {
+      field.addEventListener('input', () => { clearError(field); setStatus('', ''); });
+      field.addEventListener('blur', () => { if (field.value) showError(field); });
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      setStatus('', '');
+      const fields = Array.from(form.querySelectorAll('input, select, textarea'));
+      let firstInvalid = null;
+      fields.forEach((field) => {
+        const msg = showError(field);
+        if (msg && !firstInvalid) firstInvalid = field;
+      });
+
+      if (firstInvalid) {
+        setStatus('Please fix the highlighted fields before sending.', 'error');
+        firstInvalid.focus({ preventScroll: false });
+        return;
+      }
+
+      const name = (form.querySelector('#name')?.value || '').trim();
+      const phone = (form.querySelector('#phone')?.value || '').trim();
+      const email = (form.querySelector('#email')?.value || '').trim();
+      const service = (form.querySelector('#service')?.value || '').trim();
+      const location = (form.querySelector('#location')?.value || '').trim();
+      const message = (form.querySelector('#message')?.value || '').trim();
+
+      const subject = 'Website enquiry' + (service ? ' - ' + service : '') + (name ? ' (' + name + ')' : '');
+      const body = [
+        'Name: ' + name,
+        'Phone: ' + phone,
+        'Email: ' + (email || 'Not provided'),
+        'Service: ' + (service || 'Not specified'),
+        'Project location: ' + (location || 'Not specified'),
+        '',
+        'Project details:',
+        message
+      ].join('\n');
+
+      const href = 'mailto:' + emailTo +
+        '?subject=' + encodeURIComponent(subject) +
+        '&body=' + encodeURIComponent(body);
+
+      if (submit) {
+        submit.disabled = true;
+        submit.setAttribute('aria-disabled', 'true');
+      }
+      setStatus('Opening your email app with the enquiry details. If nothing opens, email us directly at ' + emailTo + '.', 'success');
+
+      // Use location.href for mailto navigation; keeps page intact if the client opens.
+      window.location.href = href;
+
+      window.setTimeout(() => {
+        if (submit) {
+          submit.disabled = false;
+          submit.removeAttribute('aria-disabled');
+        }
+      }, 3000);
+    });
+  }
+
+  function initImageFallbacks() {
+    // Hide broken external images so offline/slow connections degrade to the parent surface
+    // instead of showing a broken-image icon. Alt text remains available to assistive tech.
+    document.addEventListener('error', (e) => {
+      const el = e.target;
+      if (el && el.tagName === 'IMG' && !el.classList.contains('img-failed')) {
+        el.classList.add('img-failed');
+      }
+    }, true);
+    document.querySelectorAll('img').forEach((img) => {
+      if (img.complete && img.naturalWidth === 0) img.classList.add('img-failed');
+    });
+  }
+
+  window.VibrantSite = { render, initNav, setActive, initSmartHeader, initReveal, prepareCounters, initHeroVideo, initTestimonials, initContactForm, initImageFallbacks, init: function(root, navKey){ render(root); initNav(); setActive(navKey); prepareCounters(); initReveal(); initSmartHeader(); initHeroVideo(); initTestimonials(); initContactForm(); initImageFallbacks(); } };
 })();
